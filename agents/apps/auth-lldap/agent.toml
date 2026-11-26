@@ -19,6 +19,7 @@ port = 3890
 slo = 0.999
 
 [use]
+"config:domain" = true
 "storage:durable" = true
 "secrets:runtime" = true
 ram = { amount = 8, priority = 0 }

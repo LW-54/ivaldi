@@ -43,6 +43,7 @@ target = "http://127.0.0.1:9091/api/health"
 slo = 0.999
 
 [use]
+"config:domain" = true
 "proxy:public" = true
 "storage:durable" = true
 "secrets:runtime" = true

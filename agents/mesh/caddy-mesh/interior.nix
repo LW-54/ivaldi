@@ -33,7 +33,7 @@ in {
     );
     systemd.services.caddy-mesh = {
       description = "Private Tailnet Reverse Proxy (caddy-mesh)";
-      after = ["network-online.target" "tailscaled.service"];
+      after = ["network.target" "tailscaled.service"];
       wants = ["tailscaled.service"];
       serviceConfig = {
         ExecStart = "${pkgs.caddy}/bin/caddy run --config ${caddyfile} --adapter caddyfile";

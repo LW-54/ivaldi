@@ -206,6 +206,10 @@
       assert edgeCfg.networking.hostName == "edge-arm";
       assert r.nixosConfigurations.edge-arm.pkgs.stdenv.hostPlatform.system == "aarch64-linux";
       assert isoCfg.networking.hostName == "live-iso";
+      assert builtins.isString serverCfg.system.build.toplevel.drvPath;
+      assert builtins.isString laptopCfg.system.build.toplevel.drvPath;
+      assert builtins.isString edgeCfg.system.build.toplevel.drvPath;
+      assert builtins.isString isoCfg.system.build.toplevel.drvPath;
       assert builtins.isString shells.default.drvPath;
       assert builtins.isString shells.docs.drvPath;
       assert builtins.isString shells.formal.drvPath; true;
