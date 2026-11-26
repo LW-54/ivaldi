@@ -1,0 +1,9 @@
+id = "fs-simple-disk"
+description = "Orthogonal simple durable root substrate for SD-card and container targets."
+
+[offer]
+"storage:root" = true
+"storage:durable" = true
+
+[use."state:persist"."state:persist"]
+selector = "survives-reboot"

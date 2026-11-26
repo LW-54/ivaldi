@@ -1,0 +1,14 @@
+id = "fs-btrfs-btrbk"
+description = "Orthogonal Btrfs squota + btrbk local snapshot substrate."
+
+[offer."snapshot:local"]
+btrbk = true
+
+[use]
+"storage:durable" = true
+
+[use."state:persist"."state:btrfs-snapshot"]
+selector = "btrfs-snapshot"
+
+[use."state:persist"."state:squota"]
+selector = "squota-capped"

@@ -1,0 +1,11 @@
+id = "cap-obs-mcp"
+description = "Ephemeral read-only Biscuit MCP observability capability (permitted for AI agents)."
+
+[offer."cap:claim".obs-mcp-ro]
+tags = ["class:obs-ro"]
+
+[offer."obs:scope".victoria-ro]
+tags = ["class:obs-ro"]
+
+[offer."cap:env".VERFT_MCP_BISCUIT]
+token_kind = "biscuit-ro"

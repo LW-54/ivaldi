@@ -1,0 +1,61 @@
+id = "server-a"
+description = "Synthetic production server composing base-server + full app/obs/cache/compute stack."
+attributes = ["auth:principal", "env:prod", "role:server", "grp:mesh-member", "grp:nats-hub"]
+profiles = ["base-server"]
+contains = [
+  "caddy-public",
+  "caddy-mesh",
+  "auth-stack",
+  "vaultwarden",
+  "notify-ntfy",
+  "obs-hub",
+  "cache-niks3",
+  "compute-nats-hub",
+  "docs-mdbook",
+]
+
+[internal.offer]
+ram = 4096
+
+[internal.offer."config:hostname"]
+value = "server-a"
+
+[internal.offer."config:domain"]
+value = "example.invalid"
+
+[internal.offer."config:tailnet"]
+value = "synthetic.ts.net"
+
+[internal.offer."config:primary-user"]
+name = "ops"
+
+[offer."mesh:service".obs-ingest]
+tags = ["zone:mesh", "obs-ingest"]
+subdomain = "obs"
+port = 9428
+
+[offer."mesh:service".nats-broker]
+tags = ["zone:mesh", "nats-broker"]
+subdomain = "nats"
+port = 4222
+
+[offer."mesh:service".niks3-upload]
+tags = ["zone:mesh", "niks3-upload"]
+subdomain = "niks3"
+port = 5751
+
+[use."ext:service"."cache:cdn"]
+tags = ["cdn-read"]
+selector = "cdn-read"
+
+[use."ext:service"."backup:offhost"]
+tags = ["offhost-backup"]
+selector = "offhost-backup"
+
+[use."ext:service"."archive:parquet"]
+tags = ["parquet-archive"]
+selector = "parquet-archive"
+
+[use."ext:service"."mesh:control"]
+tags = ["mesh-control"]
+selector = "mesh-control"

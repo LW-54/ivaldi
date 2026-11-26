@@ -1,0 +1,26 @@
+id = "notify-ntfy"
+description = "Self-hosted push notification sink (ntfy-sh, 70 MiB RSS) consumed by vmalert & pull rollback alerts."
+
+[offer."notify:sink"]
+url = "http://127.0.0.1:2586"
+
+[offer."http:route".ntfy]
+tags = ["zone:public"]
+subdomain = "ntfy"
+port = 2586
+
+[offer."state:persist"."/var/lib/ntfy-sh"]
+tags = ["survives-reboot", "backup-required", "single-auth-writer"]
+path = "/var/lib/ntfy-sh"
+
+[offer.probe.ntfy-alive]
+tags = ["http", "advisory", "tier1"]
+kind = "http_2xx"
+target = "http://127.0.0.1:2586/v1/health"
+slo = 0.995
+
+[use]
+"config:domain" = true
+"proxy:public" = true
+"storage:durable" = true
+ram = 70

@@ -1,0 +1,355 @@
+# Ivaldi ERG-L2 Promise Type Schema Registry (`strict = true`).
+# Pure data read identically by both Rust `baugr` and Pure-Nix `verft/nix/realize.nix`.
+# Zero personal hostnames, zero personal domains, zero personal secrets.
+
+strict = true
+
+# =========================================================================
+# Substrates, Configuration & Physical Resource Budgets
+# =========================================================================
+
+[promises."target:os"]
+description = "Target operating system architecture and bootloader class"
+cardinality = "exclusive"
+keyed = false
+
+[promises."target:os".payload]
+target_class = { type = "string", required = true, description = "Boot/image target class (nixos-efi, nixos-iso, nixos-sd, nixos-wsl)" }
+arch = { type = "string", required = true, description = "Target Nix system tuple (x86_64-linux, aarch64-linux)" }
+
+[promises."hw:physical-block"]
+description = "Presence of a dedicated physical block storage device"
+cardinality = "exclusive"
+keyed = false
+
+[promises."storage:root"]
+description = "Mounted root filesystem provided by a storage substrate"
+cardinality = "exclusive"
+keyed = false
+
+[promises."storage:durable"]
+description = "Durable reboot-surviving state backing store"
+cardinality = "exclusive"
+keyed = false
+
+[promises."home:files"]
+description = "Declarative residual user home file realization (feel-co/hjem)"
+cardinality = "exclusive"
+keyed = false
+
+[promises."config:hostname"]
+description = "Host identifier injected into OS substrate"
+cardinality = "exclusive"
+keyed = false
+
+[promises."config:hostname".payload]
+value = { type = "string", required = true, description = "RFC 1123 host name" }
+
+[promises."config:domain"]
+description = "Public ingress apex domain for WAN virtual hosts"
+cardinality = "exclusive"
+keyed = false
+
+[promises."config:domain".payload]
+value = { type = "string", required = true, description = "Public DNS apex domain" }
+
+[promises."config:tailnet"]
+description = "Private mesh DNS suffix for tailnet virtual hosts"
+cardinality = "exclusive"
+keyed = false
+
+[promises."config:tailnet".payload]
+value = { type = "string", required = true, description = "Tailnet DNS suffix (*.ts.net)" }
+
+[promises."config:primary-user"]
+description = "Primary non-root interactive user account"
+cardinality = "exclusive"
+keyed = false
+
+[promises."config:primary-user".payload]
+name = { type = "string", required = true, description = "POSIX username" }
+
+[promises."ram"]
+description = "Budgeted physical memory allocation in MiB (priority 0 = critical survival tier)"
+cardinality = "budgeted"
+keyed = false
+
+# =========================================================================
+# State-As-Promise (S2+), Snapshots & Off-Host Backups
+# =========================================================================
+
+[promises."state:persist"]
+description = "Mandatory agent-declared persistent state volume governed by CALM monotonicity"
+cardinality = "broadcast"
+keyed = true
+default_offer_mandatory = true
+default_use_mandatory = false
+
+[promises."state:persist".payload]
+path = { type = "string", required = true, description = "Absolute filesystem path to persist" }
+prepare_cmd = { type = "string", required = false, description = "Consistent pre-backup preparation hook (e.g. sqlite3-backup, pg_dump)" }
+squota_gib = { type = "integer", required = false, description = "Linux Btrfs simple-quota cap in GiB" }
+
+[promises."snapshot:local"]
+description = "Local filesystem snapshot capability (e.g. btrbk)"
+cardinality = "broadcast"
+keyed = true
+default_offer_mandatory = false
+default_use_mandatory = false
+
+[promises."backup:provider"]
+description = "Off-host encrypted backup provider enforcing keepDaily > wormLockDays"
+cardinality = "broadcast"
+keyed = true
+default_offer_mandatory = false
+default_use_mandatory = true
+
+[promises."backup:provider".payload]
+keep_daily = { type = "integer", required = false, description = "Daily snapshot retention count" }
+worm_lock_days = { type = "integer", required = false, description = "Object-storage Governance WORM lock duration in days" }
+
+# =========================================================================
+# Trust, Cedar Authorization Planes (6-Plane SSOT) & Ephemeral Capabilities
+# =========================================================================
+
+[promises."secrets:runtime"]
+description = "Runtime secret materialization engine (sealed sops-nix)"
+cardinality = "exclusive"
+keyed = false
+
+[promises."secret:claim"]
+description = "Cedar-governed secret access claim (action: read-secret)"
+cardinality = "broadcast"
+keyed = true
+default_offer_mandatory = true
+default_use_mandatory = false
+
+[promises."cap:claim"]
+description = "Cedar-governed ephemeral capability claim (action: assume-capability)"
+cardinality = "broadcast"
+keyed = true
+default_offer_mandatory = true
+default_use_mandatory = false
+
+[promises."cap:claim".payload]
+ttl_secs = { type = "integer", required = false, description = "Maximum capability TTL in seconds" }
+mount_ns = { type = "string", required = false, description = "Kernel isolation mechanism (CLONE_NEWNS)" }
+
+[promises."cap:env"]
+description = "Ephemeral environment variable slot injected by a capability agent"
+cardinality = "exclusive"
+keyed = true
+default_offer_mandatory = false
+default_use_mandatory = false
+
+[promises."cap:env".payload]
+token_kind = { type = "string", required = false, description = "Token format (e.g. biscuit-ro)" }
+ttl_secs = { type = "integer", required = false, description = "Token TTL in seconds" }
+
+[promises."slot:ssh-agent"]
+description = "Exclusive session-scoped RAM-tmpfs ssh-agent slot"
+cardinality = "exclusive"
+keyed = false
+default_offer_mandatory = false
+default_use_mandatory = false
+
+[promises."slot:ssh-agent".payload]
+key_source = { type = "string", required = false, description = "Key origin (e.g. cold-recovery-usb)" }
+pdeathsig = { type = "string", required = false, description = "Parent-death signal enforcement (SIGKILL)" }
+
+[promises."agent:class"]
+description = "Cedar-governed host admission class (action: admit-agent)"
+cardinality = "broadcast"
+keyed = true
+default_offer_mandatory = false
+default_use_mandatory = false
+
+[promises."nats:claim"]
+description = "Cedar-governed NATS JetStream queue role claim (action: nats-queue)"
+cardinality = "broadcast"
+keyed = true
+default_offer_mandatory = false
+default_use_mandatory = false
+
+[promises."obs:scope"]
+description = "Cedar-governed observability query scope claim (action: obs-query)"
+cardinality = "broadcast"
+keyed = true
+default_offer_mandatory = false
+default_use_mandatory = false
+
+# =========================================================================
+# Mesh Transport, Split-Horizon HTTP Ingress & External Stubs
+# =========================================================================
+
+[promises."mesh:transport"]
+description = "Private encrypted peer-to-peer mesh overlay transport"
+cardinality = "exclusive"
+keyed = false
+
+[promises."mesh:service"]
+description = "Cedar-governed private mesh service endpoint (action: mesh-connect)"
+cardinality = "broadcast"
+keyed = true
+default_offer_mandatory = false
+default_use_mandatory = true
+
+[promises."mesh:service".payload]
+subdomain = { type = "string", required = false, description = "Tailnet subdomain label" }
+host = { type = "string", required = false, description = "Optional explicit mesh hostname override" }
+port = { type = "integer", required = false, description = "TCP/UDP service port" }
+url = { type = "string", required = false, description = "Optional explicit service URL" }
+
+[promises."proxy:public"]
+description = "Public WAN reverse proxy capability (decoupled from mesh transport)"
+cardinality = "exclusive"
+keyed = false
+
+[promises."proxy:mesh"]
+description = "Private tailnet reverse proxy capability (auto-TLS *.ts.net)"
+cardinality = "exclusive"
+keyed = false
+
+[promises."https:ingress"]
+description = "Public HTTPS termination capability"
+cardinality = "exclusive"
+keyed = false
+
+[promises."http:route"]
+description = "Split-horizon partitioned HTTP virtual host route (strictly zone:public XOR zone:mesh)"
+cardinality = "partitioned"
+keyed = true
+default_offer_mandatory = true
+default_use_mandatory = false
+
+[promises."http:route".payload]
+subdomain = { type = "string", required = true, description = "Virtual host subdomain label" }
+port = { type = "integer", required = true, description = "Local loopback upstream TCP port" }
+
+[promises."ext:service"]
+description = "External infrastructure dependency stub (CDN, WORM storage, control plane)"
+cardinality = "broadcast"
+keyed = true
+default_offer_mandatory = false
+default_use_mandatory = true
+
+[promises."ext:service".payload]
+url = { type = "string", required = false, description = "Service HTTPS URL" }
+bucket = { type = "string", required = false, description = "Object storage bucket name" }
+lock_days = { type = "integer", required = false, description = "WORM retention lock duration in days" }
+repo = { type = "string", required = false, description = "Repository URI or identifier" }
+endpoint = { type = "string", required = false, description = "Storage or API endpoint" }
+plan = { type = "string", required = false, description = "Service tier or plan label" }
+
+# =========================================================================
+# Observability, Tri-Purpose Probes (C7), Auth, Notifications & Compute
+# =========================================================================
+
+[promises."probe"]
+description = "Tri-purpose health assessment probe (C7: verft-pull rollback, vmalert SLO, Perses panel)"
+cardinality = "broadcast"
+keyed = true
+default_offer_mandatory = true
+default_use_mandatory = false
+
+[promises."probe".payload]
+kind = { type = "string", required = true, description = "Probe mechanism (http_2xx, tcp, systemd_active)" }
+target = { type = "string", required = false, description = "HTTP probe URL" }
+port = { type = "integer", required = false, description = "TCP probe port" }
+unit = { type = "string", required = false, description = "Systemd unit name" }
+slo = { type = "number", required = true, description = "Target availability SLO ratio (e.g. 0.999)" }
+
+[promises."obs:metrics-api"]
+description = "Loopback TSDB Prometheus/PromQL API encapsulated inside obs-hub"
+cardinality = "exclusive"
+keyed = false
+
+[promises."obs:metrics-api".payload]
+url = { type = "string", required = true, description = "Loopback HTTP API URL" }
+
+[promises."obs:logs-api"]
+description = "Loopback wide-event LogsQL API encapsulated inside obs-hub"
+cardinality = "exclusive"
+keyed = false
+
+[promises."obs:logs-api".payload]
+url = { type = "string", required = true, description = "Loopback HTTP API URL" }
+
+[promises."obs:traces-api"]
+description = "Loopback OTLP/Jaeger trace API encapsulated inside obs-hub"
+cardinality = "exclusive"
+keyed = false
+
+[promises."obs:traces-api".payload]
+url = { type = "string", required = true, description = "Loopback HTTP API URL" }
+
+[promises."notify:sink"]
+description = "Push alert notification endpoint consumed by vmalert and pull agents"
+cardinality = "exclusive"
+keyed = false
+
+[promises."notify:sink".payload]
+url = { type = "string", required = true, description = "Notification HTTP endpoint URL" }
+
+[promises."auth:ldap"]
+description = "Private loopback LDAP directory API encapsulated inside auth-stack"
+cardinality = "exclusive"
+keyed = false
+
+[promises."auth:ldap".payload]
+url = { type = "string", required = true, description = "Loopback LDAP URL" }
+
+[promises."auth:oidc"]
+description = "SSO / OpenID Connect identity provider capability"
+cardinality = "exclusive"
+keyed = false
+
+[promises."compute:batch"]
+description = "Soft conditional opportunistic batch compute offering (+b | AC & thermal nominal)"
+cardinality = "broadcast"
+keyed = true
+default_offer_mandatory = false
+default_use_mandatory = false
+default_strength = "soft"
+
+[promises."compute:batch".payload]
+thermal_cap_c = { type = "integer", required = true, description = "CPU thermal pause threshold in Celsius" }
+battery_floor_pct = { type = "integer", required = true, description = "Minimum battery charge threshold percentage" }
+
+# =========================================================================
+# Portable Tools, Documentation SST Links & Stratified DevShells
+# =========================================================================
+
+[promises."bin:git"]
+description = "Portable wrapped Git binary (W-Std)"
+cardinality = "exclusive"
+keyed = false
+
+[promises."doc:link"]
+description = "Semantic Spacetime NEAR documentation link connecting agents to ADRs and 3 AM runbooks"
+cardinality = "broadcast"
+keyed = true
+default_offer_mandatory = false
+default_use_mandatory = false
+default_tags = ["doc:sst-near"]
+
+[promises."doc:link".payload]
+adrs = { type = "array", required = false, description = "Related Architecture Decision Record IDs" }
+runbooks = { type = "array", required = false, description = "Related 3 AM crisis runbook slugs" }
+
+[promises."dev:toolchain"]
+description = "Composable developer toolchain capability"
+cardinality = "broadcast"
+keyed = true
+default_offer_mandatory = false
+default_use_mandatory = false
+
+[promises."dev:shell"]
+description = "Auto-discovered flake devShell contract"
+cardinality = "exclusive"
+keyed = true
+default_offer_mandatory = false
+default_use_mandatory = false
+
+[promises."dev:shell".payload]
+needs_cc = { type = "boolean", required = false, description = "Whether a C toolchain (pkgs.mkShell) is required" }

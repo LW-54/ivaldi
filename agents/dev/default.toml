@@ -1,0 +1,14 @@
+id = "dev-default"
+description = "Composable default developer Superagent combining dev-rust + dev-nix + dev-docs."
+attributes = ["role:dev-shell"]
+contains = [
+  "dev-rust",
+  "dev-nix",
+  "dev-docs",
+]
+
+[internal.offer."dev:shell".default]
+needs_cc = true
+
+[offer."dev:shell".default]
+needs_cc = true

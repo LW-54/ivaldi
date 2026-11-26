@@ -1,0 +1,11 @@
+id = "sync-git-annex"
+description = "Zero-idle-RAM CALM-monotonic multi-writer content-addressed fleet sync (git-annex)."
+
+[offer."state:persist"."/var/lib/git-annex"]
+tags = ["survives-reboot", "multi-writer", "monotonic", "squota-capped"]
+path = "/var/lib/git-annex"
+squota_gib = 10
+
+[use]
+"storage:durable" = true
+ram = 0

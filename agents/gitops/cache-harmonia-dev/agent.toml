@@ -1,0 +1,8 @@
+id = "cache-harmonia-dev"
+description = "Workstation-only local Nix binary cache (forbidden on env:prod via Cedar admit-agent)."
+
+[offer."agent:class".harmonia-dev]
+tags = ["class:workstation-cache"]
+
+[use]
+ram = 32

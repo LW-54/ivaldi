@@ -1,0 +1,9 @@
+id = "session-admin"
+description = "Synthetic online human-admin ephemeral capability session."
+attributes = ["auth:principal", "role:human-admin", "posture:online"]
+contains = [
+  "cap-runtime",
+  "cap-sops-root",
+  "cap-github-cli",
+  "cap-r2-admin",
+]

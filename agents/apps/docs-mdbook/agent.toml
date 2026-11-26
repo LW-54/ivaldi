@@ -1,0 +1,17 @@
+id = "docs-mdbook"
+description = "Out-of-Git compiled static mdBook site (0 MiB idle RAM) hosted privately on zone:mesh ONLY."
+
+[offer."http:route".docs]
+tags = ["zone:mesh"]
+subdomain = "docs"
+port = 8099
+
+[use]
+"proxy:mesh" = true
+ram = 0
+
+[use."state:persist".doc-state-tree]
+selector = "*"
+
+[use."doc:link".doc-links]
+selector = "*"

@@ -1,0 +1,19 @@
+id = "caddy-mesh"
+description = "Private Tailnet HTTPS reverse proxy: strictly Partitioned zone:mesh, auto-TLS *.ts.net."
+
+[offer]
+"proxy:mesh" = true
+
+[offer.probe.caddy-mesh]
+tags = ["systemd", "advisory", "tier1"]
+kind = "systemd_active"
+unit = "caddy-mesh.service"
+slo = 0.995
+
+[use]
+"mesh:transport" = true
+"config:tailnet" = true
+ram = 32
+
+[use."http:route"."http:route"]
+selector = "zone:mesh"

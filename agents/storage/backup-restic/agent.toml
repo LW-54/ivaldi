@@ -1,0 +1,20 @@
+id = "backup-restic"
+description = "Unified Restic backup agent enforcing keepDaily > wormLockDays over backup-required state."
+
+[offer."backup:provider".restic-unified]
+tags = ["offhost", "worm-14d"]
+keep_daily = 21
+worm_lock_days = 14
+
+[offer."secret:claim".restic-repo]
+tags = ["class:backup"]
+
+[use]
+"secrets:runtime" = true
+ram = 32
+
+[use."ext:service"."backup:offhost"]
+selector = "offhost-backup"
+
+[use."state:persist"."state:backup"]
+selector = "backup-required"

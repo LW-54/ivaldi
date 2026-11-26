@@ -1,0 +1,94 @@
+id = "obs-hub"
+description = "P-Explicit Dressed Superagent encapsulating VictoriaMetrics + VictoriaLogs + VictoriaTraces + vmalert + Perses + DuckDB archiver behind Σ."
+attributes = ["role:stack"]
+contains = [
+  "obs-victoriametrics",
+  "obs-victorialogs",
+  "obs-victoriatraces",
+  "obs-vmalert",
+  "obs-perses",
+  "obs-parquet-archiver",
+]
+
+[offer."http:route".perses]
+tags = ["zone:mesh"]
+subdomain = "perses"
+port = 8080
+
+[offer."http:route".logs]
+tags = ["zone:mesh"]
+subdomain = "logs"
+port = 9428
+
+[offer."mesh:service".obs-ingest]
+tags = ["zone:mesh", "obs-ingest"]
+subdomain = "obs"
+port = 9428
+
+[offer."state:persist"."/var/lib/victoriametrics"]
+tags = ["survives-reboot", "btrfs-snapshot", "squota-capped", "single-auth-writer"]
+path = "/var/lib/victoriametrics"
+squota_gib = 12
+
+[offer."state:persist"."/var/lib/victorialogs"]
+tags = ["survives-reboot", "btrfs-snapshot", "squota-capped", "single-auth-writer"]
+path = "/var/lib/victorialogs"
+squota_gib = 6
+
+[offer."state:persist"."/var/lib/victoriatraces"]
+tags = ["survives-reboot", "btrfs-snapshot", "squota-capped", "single-auth-writer"]
+path = "/var/lib/victoriatraces"
+squota_gib = 2
+
+[offer."state:persist"."/var/lib/perses"]
+tags = ["survives-reboot", "backup-required", "single-auth-writer"]
+path = "/var/lib/perses"
+
+[offer.probe.vm-alive]
+tags = ["http", "advisory", "tier1"]
+kind = "http_2xx"
+target = "http://127.0.0.1:8428/health"
+slo = 0.995
+
+[offer.probe.vl-alive]
+tags = ["http", "advisory", "tier1"]
+kind = "http_2xx"
+target = "http://127.0.0.1:9428/health"
+slo = 0.995
+
+[offer.probe.vt-alive]
+tags = ["http", "advisory", "tier1"]
+kind = "http_2xx"
+target = "http://127.0.0.1:10428/health"
+slo = 0.995
+
+[offer.probe.vmalert-alive]
+tags = ["http", "advisory", "tier1"]
+kind = "http_2xx"
+target = "http://127.0.0.1:8880/health"
+slo = 0.995
+
+[offer.probe.perses-ui]
+tags = ["http", "advisory", "tier1"]
+kind = "http_2xx"
+target = "http://127.0.0.1:8080/api/v1/health"
+slo = 0.995
+
+[use]
+"storage:durable" = true
+"proxy:mesh" = true
+"notify:sink" = true
+ram = 502
+
+[use."ext:service"."archive:parquet"]
+tags = ["parquet-archive"]
+selector = "parquet-archive"
+
+[use.probe.slo-probes]
+selector = "*"
+
+[use.probe.panel-probes]
+selector = "*"
+
+[use."state:persist".panel-state]
+selector = "*"

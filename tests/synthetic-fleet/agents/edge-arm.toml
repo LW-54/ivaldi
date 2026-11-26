@@ -1,0 +1,29 @@
+id = "edge-arm"
+description = "Synthetic ARM64 edge SBC host verifying cross-arch substrate polymorphism."
+attributes = ["auth:principal", "env:edge", "role:edge", "grp:mesh-member"]
+contains = [
+  "target-nixos-rpi",
+  "fs-simple-disk",
+  "trust-sops",
+  "mesh-tailscale",
+  "gitops-pull",
+  "obs-fluent-node",
+]
+
+[internal.offer]
+ram = 1024
+
+[internal.offer."config:hostname"]
+value = "edge-arm"
+
+[use."ext:service"."cache:cdn"]
+tags = ["cdn-read"]
+selector = "cdn-read"
+
+[use."ext:service"."mesh:control"]
+tags = ["mesh-control"]
+selector = "mesh-control"
+
+[use."mesh:service".obs-ingest]
+tags = ["zone:mesh", "obs-ingest"]
+selector = "obs-ingest"

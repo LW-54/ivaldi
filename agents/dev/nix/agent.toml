@@ -1,0 +1,6 @@
+id = "dev-nix"
+description = "Composable Nix lint & formatter capability agent (alejandra, statix, deadnix)."
+attributes = ["role:dev-capability"]
+
+[offer."dev:toolchain"]
+nix = true

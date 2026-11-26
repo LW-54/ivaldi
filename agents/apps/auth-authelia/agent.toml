@@ -1,0 +1,31 @@
+id = "auth-authelia"
+description = "Authelia SSO/OIDC portal (36 MiB RSS) consuming private auth:ldap inside auth-stack."
+
+[offer]
+"auth:oidc" = true
+
+[offer."http:route".auth]
+tags = ["zone:public"]
+subdomain = "auth"
+port = 9091
+
+[offer."secret:claim".authelia-session]
+tags = ["class:auth", "env:prod"]
+
+[offer."state:persist"."/var/lib/authelia"]
+tags = ["survives-reboot", "backup-required", "btrfs-snapshot", "single-auth-writer"]
+path = "/var/lib/authelia"
+prepare_cmd = "sqlite3-backup"
+
+[offer.probe.authelia-alive]
+tags = ["http", "critical", "tier0"]
+kind = "http_2xx"
+target = "http://127.0.0.1:9091/api/health"
+slo = 0.999
+
+[use]
+"auth:ldap" = true
+"proxy:public" = true
+"storage:durable" = true
+"secrets:runtime" = true
+ram = { amount = 36, priority = 0 }

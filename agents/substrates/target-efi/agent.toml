@@ -1,0 +1,12 @@
+id = "target-nixos-efi"
+description = "UEFI x86_64 NixOS target substrate with systemd-boot bootCounting and key-only sshd."
+
+[offer."target:os"]
+target_class = "nixos-efi"
+arch = "x86_64-linux"
+
+[offer]
+"hw:physical-block" = true
+
+[use]
+"config:hostname" = true

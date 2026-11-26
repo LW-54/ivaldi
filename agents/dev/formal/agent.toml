@@ -1,0 +1,9 @@
+id = "dev-formal"
+description = "Composable formal verification capability agent (Lean 4 + Quint/TLC)."
+attributes = ["role:dev-capability"]
+
+[offer."dev:toolchain"]
+formal = true
+
+[offer."dev:shell".formal]
+needs_cc = true

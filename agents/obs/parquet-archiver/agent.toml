@@ -1,0 +1,10 @@
+id = "obs-parquet-archiver"
+description = "Monthly lossless DuckDB zstd-9 pre-redacted Parquet archiver (ADR-0015, 0 MiB idle, 512 MiB cap)."
+
+[use]
+"obs:metrics-api" = true
+"obs:logs-api" = true
+ram = 0
+
+[use."ext:service"."archive:parquet"]
+selector = "parquet-archive"

@@ -1,0 +1,35 @@
+id = "vaultwarden"
+description = "Self-hosted password vault declared purely with Promise Theory claims (zero ghost offers)."
+
+[offer."http:route".vault]
+tags = ["zone:public"]
+subdomain = "vault"
+port = 8222
+
+[offer."secret:claim".vaultwarden-master]
+tags = ["class:vault", "env:prod"]
+
+[offer."state:persist"."/var/lib/vaultwarden"]
+tags = ["survives-reboot", "backup-required", "btrfs-snapshot", "single-auth-writer"]
+path = "/var/lib/vaultwarden"
+prepare_cmd = "sqlite3-backup"
+
+[offer.probe.vaultwarden-alive]
+tags = ["http", "critical", "tier0"]
+kind = "http_2xx"
+target = "http://127.0.0.1:8222/alive"
+slo = 0.999
+
+[offer."doc:link".vaultwarden]
+adrs = ["ADR-0011", "ADR-0012", "ADR-0014"]
+runbooks = ["break-glass-recovery", "backup-restore-drill"]
+
+[use]
+"proxy:public" = true
+"config:domain" = true
+"secrets:runtime" = true
+"storage:durable" = true
+ram = { amount = 76, priority = 0 }
+
+[use."backup:provider"."backup:provider"]
+selector = "offhost"

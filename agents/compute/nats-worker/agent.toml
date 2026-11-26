@@ -1,0 +1,28 @@
+id = "compute-nats-worker"
+description = "AC lid-closed opportunistic compute worker: Soft conditional promise + worker-only Cedar RBAC."
+
+[offer."agent:class".nats-worker-agent]
+tags = ["class:compute-worker"]
+
+[offer."nats:claim".nats-worker]
+tags = ["role:worker"]
+
+[offer."compute:batch".batch-worker]
+tags = ["opportunistic", "ac-gated"]
+soft = { conditionRef = "power:ac-and-thermal-nominal", degradedMode = "nak-drain-to-nats", probeId = "probe:nats-worker" }
+thermal_cap_c = 80
+battery_floor_pct = 35
+
+[offer.probe.nats-worker]
+tags = ["systemd", "advisory", "tier2"]
+kind = "systemd_active"
+unit = "verft-nats-worker.service"
+slo = 0.90
+
+[use]
+"mesh:transport" = true
+ram = 64
+
+[use."mesh:service".nats-broker]
+tags = ["zone:mesh", "nats-broker"]
+selector = "nats-broker"

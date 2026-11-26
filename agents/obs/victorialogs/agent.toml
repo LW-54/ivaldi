@@ -1,0 +1,26 @@
+id = "obs-victorialogs"
+description = "VictoriaLogs wide-event JSON + LogsQL + built-in LogsQL Web UI (ADR-0015, 96 MiB)."
+
+[offer."obs:logs-api"]
+url = "http://127.0.0.1:9428"
+
+[offer."http:route".logs]
+tags = ["zone:mesh"]
+subdomain = "logs"
+port = 9428
+
+[offer."state:persist"."/var/lib/victorialogs"]
+tags = ["survives-reboot", "btrfs-snapshot", "squota-capped", "single-auth-writer"]
+path = "/var/lib/victorialogs"
+squota_gib = 6
+
+[offer.probe.vl-alive]
+tags = ["http", "advisory", "tier1"]
+kind = "http_2xx"
+target = "http://127.0.0.1:9428/health"
+slo = 0.995
+
+[use]
+"storage:durable" = true
+"proxy:mesh" = true
+ram = 96

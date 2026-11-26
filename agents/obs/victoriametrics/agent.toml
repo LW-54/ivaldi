@@ -1,0 +1,25 @@
+id = "obs-victoriametrics"
+description = "VictoriaMetrics TSDB + 1h mergeable rollups (ADR-0015, 0.47 B/sample, 200 MiB budgeted)."
+
+[offer."obs:metrics-api"]
+url = "http://127.0.0.1:8428"
+
+[offer."mesh:service".obs-ingest]
+tags = ["zone:mesh", "obs-ingest"]
+subdomain = "obs"
+port = 9428
+
+[offer."state:persist"."/var/lib/victoriametrics"]
+tags = ["survives-reboot", "btrfs-snapshot", "squota-capped", "single-auth-writer"]
+path = "/var/lib/victoriametrics"
+squota_gib = 12
+
+[offer.probe.vm-alive]
+tags = ["http", "advisory", "tier1"]
+kind = "http_2xx"
+target = "http://127.0.0.1:8428/health"
+slo = 0.995
+
+[use]
+"storage:durable" = true
+ram = 200

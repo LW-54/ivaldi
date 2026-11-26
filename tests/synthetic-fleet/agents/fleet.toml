@@ -1,0 +1,12 @@
+id = "fleet"
+description = "Synthetic top-level fleet composing external stubs, heterogeneous hosts, and capability sessions."
+contains = [
+  "ext-infra",
+  "server-a",
+  "laptop-a",
+  "edge-arm",
+  "live-iso",
+  "session-admin",
+  "session-breakglass",
+  "session-ai-obs",
+]

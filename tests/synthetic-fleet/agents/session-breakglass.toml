@@ -1,0 +1,8 @@
+id = "session-breakglass"
+description = "Synthetic offline break-glass disaster-recovery session."
+attributes = ["auth:principal", "role:human-admin", "posture:offline"]
+contains = [
+  "cap-runtime",
+  "cap-sops-root",
+  "cap-breakglass",
+]

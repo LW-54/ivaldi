@@ -1,0 +1,24 @@
+id = "auth-lldap"
+description = "Lightweight LDAP directory backend (8 MiB RSS) encapsulated privately inside auth-stack."
+
+[offer."auth:ldap"]
+url = "ldap://127.0.0.1:3890"
+
+[offer."secret:claim".lldap-jwt]
+tags = ["class:auth", "env:prod"]
+
+[offer."state:persist"."/var/lib/lldap"]
+tags = ["survives-reboot", "backup-required", "btrfs-snapshot", "single-auth-writer"]
+path = "/var/lib/lldap"
+prepare_cmd = "sqlite3-backup"
+
+[offer.probe.lldap-alive]
+tags = ["tcp", "critical", "tier0"]
+kind = "tcp"
+port = 3890
+slo = 0.999
+
+[use]
+"storage:durable" = true
+"secrets:runtime" = true
+ram = { amount = 8, priority = 0 }

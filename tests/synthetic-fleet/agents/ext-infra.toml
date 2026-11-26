@@ -1,0 +1,20 @@
+id = "ext-infra"
+description = "Synthetic external infrastructure dependency stubs (CDN, WORM backup, archive, mesh control)."
+
+[offer."ext:service".r2-cdn]
+tags = ["cdn-read"]
+url = "https://cache.example.invalid"
+
+[offer."ext:service".r2-worm]
+tags = ["offhost-backup"]
+bucket = "synthetic-backups"
+lock_days = 14
+
+[offer."ext:service".cold-archive]
+tags = ["parquet-archive"]
+endpoint = "sftp://archive.example.invalid/parquet"
+
+[offer."ext:service".tailscale-control]
+tags = ["mesh-control"]
+url = "https://controlplane.tailscale.example.invalid"
+plan = "personal-free"

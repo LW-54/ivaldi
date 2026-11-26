@@ -1,0 +1,10 @@
+id = "cap-sops-root"
+description = "Ephemeral capability mounting SOPS root age key into private CLONE_NEWNS RAM tmpfs."
+
+[offer."cap:claim".sops-root]
+tags = ["class:root-secret"]
+ttl_secs = 900
+mount_ns = "CLONE_NEWNS"
+
+[offer."cap:env".SOPS_AGE_KEY_FILE]
+key = "SOPS_AGE_KEY_FILE"

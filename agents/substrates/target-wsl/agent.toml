@@ -1,0 +1,9 @@
+id = "target-nixos-wsl"
+description = "Diskless NixOS-WSL target substrate (pure arch/boot axis, zero physical block)."
+
+[offer."target:os"]
+target_class = "nixos-wsl"
+arch = "x86_64-linux"
+
+[use]
+"config:hostname" = true

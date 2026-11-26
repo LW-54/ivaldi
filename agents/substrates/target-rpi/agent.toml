@@ -1,0 +1,9 @@
+id = "target-nixos-rpi"
+description = "ARM64 aarch64-linux SD-image NixOS target substrate (extlinux bootloader)."
+
+[offer."target:os"]
+target_class = "nixos-sd"
+arch = "aarch64-linux"
+
+[use]
+"config:hostname" = true

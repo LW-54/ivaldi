@@ -1,0 +1,20 @@
+id = "gitops-pull"
+description = "Zero-eval TUF pull convergence agent consuming critical probes for rollback & CDN directly."
+
+[offer."state:persist"."/var/lib/verft-pull"]
+tags = ["survives-reboot", "backup-required", "single-auth-writer"]
+path = "/var/lib/verft-pull"
+
+[offer."doc:link".gitops-pull]
+adrs = ["ADR-0013"]
+runbooks = ["rollback-and-unbrick"]
+
+[use]
+"storage:durable" = true
+ram = { amount = 16, priority = 0 }
+
+[use."ext:service"."cache:cdn"]
+selector = "cdn-read"
+
+[use.probe.critical-probes]
+selector = "critical"

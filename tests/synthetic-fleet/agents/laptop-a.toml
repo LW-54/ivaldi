@@ -1,0 +1,33 @@
+id = "laptop-a"
+description = "Synthetic roaming LUKS2+TPM2 workstation with opportunistic NATS compute worker & Harmonia dev cache."
+attributes = ["auth:principal", "env:workstation", "role:workstation", "grp:mesh-member", "grp:nats-worker"]
+profiles = ["base-workstation"]
+contains = [
+  "compute-nats-worker",
+  "cache-harmonia-dev",
+]
+
+[internal.offer]
+ram = 8192
+
+[internal.offer."config:hostname"]
+value = "laptop-a"
+
+[internal.offer."config:primary-user"]
+name = "dev"
+
+[use."ext:service"."cache:cdn"]
+tags = ["cdn-read"]
+selector = "cdn-read"
+
+[use."ext:service"."mesh:control"]
+tags = ["mesh-control"]
+selector = "mesh-control"
+
+[use."mesh:service".obs-ingest]
+tags = ["zone:mesh", "obs-ingest"]
+selector = "obs-ingest"
+
+[use."mesh:service".nats-broker]
+tags = ["zone:mesh", "nats-broker"]
+selector = "nats-broker"

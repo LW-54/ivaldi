@@ -1,0 +1,9 @@
+id = "dev-docs"
+description = "Composable documentation toolchain capability agent (mdBook, ADR-0016)."
+attributes = ["role:dev-capability"]
+
+[offer."dev:toolchain"]
+docs = true
+
+[offer."dev:shell".docs]
+needs_cc = false

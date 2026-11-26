@@ -1,0 +1,7 @@
+id = "session-ai-obs"
+description = "Synthetic read-only AI observability session (strictly barred from root secrets/caps)."
+attributes = ["auth:principal", "role:ai-agent", "posture:online"]
+contains = [
+  "cap-runtime",
+  "cap-obs-mcp",
+]

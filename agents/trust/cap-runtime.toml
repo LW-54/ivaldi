@@ -1,0 +1,5 @@
+id = "cap-runtime"
+description = "Isolated Linux CLONE_NEWNS + PR_SET_PDEATHSIG supervisor subscribing to Broadcast cap:claim."
+
+[use."cap:claim"."cap:claim"]
+selector = "*"

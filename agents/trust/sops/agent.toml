@@ -1,0 +1,20 @@
+id = "trust-sops"
+description = "Sealed sops-nix runtime secret realizer subscribing to Broadcast secret:claim."
+attributes = ["foreign:nixos-module"]
+
+[offer]
+"secrets:runtime" = true
+
+[offer."state:persist"."/var/lib/sops-nix"]
+tags = ["survives-reboot", "early-boot", "single-auth-writer"]
+path = "/var/lib/sops-nix"
+
+[offer."doc:link".trust-sops]
+adrs = ["ADR-0011"]
+runbooks = ["break-glass-recovery", "key-rotation"]
+
+[use]
+"storage:durable" = true
+
+[use."secret:claim"."secret:claim"]
+selector = "*"

@@ -1,0 +1,17 @@
+id = "fs-impermanence"
+description = "Orthogonal ephemeral-root impermanence substrate (tmpfs / + /persist bind-mounts)."
+attributes = ["foreign:nixos-module"]
+
+[offer]
+"storage:root" = true
+"storage:durable" = true
+
+[offer."state:persist"."/var/lib/nixos"]
+tags = ["survives-reboot", "backup-required", "single-auth-writer"]
+path = "/var/lib/nixos"
+
+[use]
+"hw:physical-block" = true
+
+[use."state:persist"."state:persist"]
+selector = { kind = "diff", left = "survives-reboot", right = { kind = "union", left = "reconstructible", right = "external-owned" } }

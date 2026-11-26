@@ -1,0 +1,17 @@
+id = "obs-vmalert"
+description = "vmalert MWMBR SLO burn-rate + 1h rollup evaluator consuming Broadcast probes & notify:sink."
+
+[offer.probe.vmalert-alive]
+tags = ["http", "advisory", "tier1"]
+kind = "http_2xx"
+target = "http://127.0.0.1:8880/health"
+slo = 0.995
+
+[use]
+"obs:metrics-api" = true
+"obs:logs-api" = true
+"notify:sink" = true
+ram = 98
+
+[use.probe.slo-probes]
+selector = "*"

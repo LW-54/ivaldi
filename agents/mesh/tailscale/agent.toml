@@ -1,0 +1,30 @@
+id = "mesh-tailscale"
+description = "Sealed Tailscale WireGuard mesh transport (ADR-0012, non-blocking offline boot, persisted identity)."
+
+[offer]
+"mesh:transport" = true
+
+[offer."secret:claim".tailscale-auth]
+tags = ["class:mesh"]
+
+[offer."state:persist"."/var/lib/tailscale"]
+tags = ["survives-reboot", "single-auth-writer"]
+path = "/var/lib/tailscale"
+
+[offer.probe.tailscale-alive]
+tags = ["systemd", "critical", "tier0"]
+kind = "systemd_active"
+unit = "tailscaled.service"
+slo = 0.999
+
+[offer."doc:link".mesh-tailscale]
+adrs = ["ADR-0012"]
+runbooks = ["tailscale-recovery"]
+
+[use]
+"storage:durable" = true
+"secrets:runtime" = true
+ram = { amount = 48, priority = 0 }
+
+[use."ext:service"."mesh:control"]
+selector = "mesh-control"

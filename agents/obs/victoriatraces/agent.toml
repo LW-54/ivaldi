@@ -1,0 +1,20 @@
+id = "obs-victoriatraces"
+description = "VictoriaTraces OTLP ingest + Jaeger query API (ADR-0015, 18 MiB)."
+
+[offer."obs:traces-api"]
+url = "http://127.0.0.1:10428"
+
+[offer."state:persist"."/var/lib/victoriatraces"]
+tags = ["survives-reboot", "btrfs-snapshot", "squota-capped", "single-auth-writer"]
+path = "/var/lib/victoriatraces"
+squota_gib = 2
+
+[offer.probe.vt-alive]
+tags = ["http", "advisory", "tier1"]
+kind = "http_2xx"
+target = "http://127.0.0.1:10428/health"
+slo = 0.995
+
+[use]
+"storage:durable" = true
+ram = 18

@@ -1,0 +1,24 @@
+id = "obs-fluent-node"
+description = "SIGKILL-safe Fluent Bit filesystem WAL + native cgroups v2/PSI edge telemetry collector (ADR-0015)."
+
+[offer."state:persist"."/var/lib/fluent-bit"]
+tags = ["survives-reboot", "single-auth-writer"]
+path = "/var/lib/fluent-bit"
+
+[offer.probe.fluent-node]
+tags = ["systemd", "advisory", "tier1"]
+kind = "systemd_active"
+unit = "fluent-bit.service"
+slo = 0.995
+
+[use]
+"mesh:transport" = true
+"storage:durable" = true
+ram = 45
+
+[use."mesh:service".obs-ingest]
+tags = ["zone:mesh", "obs-ingest"]
+selector = "obs-ingest"
+
+[use.probe.local-probes]
+selector = "*"

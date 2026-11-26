@@ -1,0 +1,23 @@
+id = "caddy-public"
+description = "Public HTTPS reverse proxy: strictly Partitioned zone:public, ZERO Tailscale dependency."
+
+[offer]
+"proxy:public" = true
+"https:ingress" = true
+
+[offer."state:persist"."/var/lib/caddy"]
+tags = ["survives-reboot", "backup-required", "single-auth-writer"]
+path = "/var/lib/caddy"
+
+[offer.probe.caddy-public]
+tags = ["http", "critical", "tier0"]
+kind = "systemd_active"
+unit = "caddy.service"
+slo = 0.999
+
+[use]
+"config:domain" = true
+ram = { amount = 98, priority = 0 }
+
+[use."http:route"."http:route"]
+selector = "zone:public"

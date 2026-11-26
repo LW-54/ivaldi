@@ -1,0 +1,12 @@
+id = "fs-luks-disk"
+description = "Orthogonal LUKS2 + TPM2-PIN persistent workstation disk substrate."
+
+[offer]
+"storage:root" = true
+"storage:durable" = true
+
+[use]
+"hw:physical-block" = true
+
+[use."state:persist"."state:persist"]
+selector = "survives-reboot"

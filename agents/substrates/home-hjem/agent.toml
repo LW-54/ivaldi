@@ -1,0 +1,9 @@
+id = "sub-home-hjem"
+description = "Sealed feel-co/hjem user dotfile realization (zero home-manager)."
+attributes = ["foreign:nixos-module"]
+
+[offer]
+"home:files" = true
+
+[use]
+"config:primary-user" = true

@@ -1,0 +1,8 @@
+id = "git"
+description = "Portable standalone-capable wrapped Git (W-Std pure nixpkgs)."
+
+[offer]
+"bin:git" = true
+
+[use]
+ram = { amount = 32, mandatory = false }

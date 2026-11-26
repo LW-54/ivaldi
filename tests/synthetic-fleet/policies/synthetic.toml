@@ -1,0 +1,105 @@
+# Synthetic 6-Plane Cedar L3+ Authorization Policies verifying Ivaldi's generic platform AuthBindings.
+
+# 1. `read-secret` plane
+[[policies]]
+id = "permit-prod-secrets"
+effect = "permit"
+action = "read-secret"
+principalPred = { kind = "atom", tag = "env:prod" }
+resourcePred = { kind = "any" }
+
+[[policies]]
+id = "permit-nonprod-mesh-secrets"
+effect = "permit"
+action = "read-secret"
+principalPred = { kind = "union", left = { kind = "atom", tag = "env:workstation" }, right = { kind = "atom", tag = "env:edge" } }
+resourcePred = { kind = "atom", tag = "class:mesh" }
+
+[[policies]]
+id = "forbid-ai-all-secrets"
+effect = "forbid"
+action = "read-secret"
+principalPred = { kind = "atom", tag = "role:ai-agent" }
+resourcePred = { kind = "any" }
+
+# 2. `assume-capability` plane
+[[policies]]
+id = "permit-human-admin-caps"
+effect = "permit"
+action = "assume-capability"
+principalPred = { kind = "atom", tag = "role:human-admin" }
+resourcePred = { kind = "any" }
+
+[[policies]]
+id = "permit-ai-obs-ro"
+effect = "permit"
+action = "assume-capability"
+principalPred = { kind = "atom", tag = "role:ai-agent" }
+resourcePred = { kind = "atom", tag = "class:obs-ro" }
+
+[[policies]]
+id = "forbid-online-breakglass"
+effect = "forbid"
+action = "assume-capability"
+principalPred = { kind = "atom", tag = "posture:online" }
+resourcePred = { kind = "atom", tag = "class:breakglass" }
+
+[[policies]]
+id = "forbid-offline-online-admin"
+effect = "forbid"
+action = "assume-capability"
+principalPred = { kind = "atom", tag = "posture:offline" }
+resourcePred = { kind = "atom", tag = "class:online-admin" }
+
+# 3. `admit-agent` plane
+[[policies]]
+id = "permit-workstation-agents"
+effect = "permit"
+action = "admit-agent"
+principalPred = { kind = "atom", tag = "env:workstation" }
+resourcePred = { kind = "union", left = { kind = "atom", tag = "class:workstation-cache" }, right = { kind = "atom", tag = "class:compute-worker" } }
+
+[[policies]]
+id = "forbid-workstation-cache-on-prod"
+effect = "forbid"
+action = "admit-agent"
+principalPred = { kind = "atom", tag = "env:prod" }
+resourcePred = { kind = "atom", tag = "class:workstation-cache" }
+
+# 4. `mesh-connect` plane
+[[policies]]
+id = "permit-mesh-members-obs-ingest"
+effect = "permit"
+action = "mesh-connect"
+principalPred = { kind = "atom", tag = "grp:mesh-member" }
+resourcePred = { kind = "atom", tag = "obs-ingest" }
+
+[[policies]]
+id = "permit-nats-workers-broker"
+effect = "permit"
+action = "mesh-connect"
+principalPred = { kind = "atom", tag = "grp:nats-worker" }
+resourcePred = { kind = "atom", tag = "nats-broker" }
+
+# 5. `nats-queue` plane
+[[policies]]
+id = "permit-nats-hub-role"
+effect = "permit"
+action = "nats-queue"
+principalPred = { kind = "atom", tag = "grp:nats-hub" }
+resourcePred = { kind = "atom", tag = "role:hub" }
+
+[[policies]]
+id = "permit-nats-worker-role"
+effect = "permit"
+action = "nats-queue"
+principalPred = { kind = "atom", tag = "grp:nats-worker" }
+resourcePred = { kind = "atom", tag = "role:worker" }
+
+# 6. `obs-query` plane
+[[policies]]
+id = "permit-ai-obs-query"
+effect = "permit"
+action = "obs-query"
+principalPred = { kind = "atom", tag = "role:ai-agent" }
+resourcePred = { kind = "atom", tag = "class:obs-ro" }

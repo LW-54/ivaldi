@@ -1,0 +1,30 @@
+id = "obs-perses"
+description = "UI-PersesPure (Perses 0.54, 90 MiB, 64 plugins): swappable observability UI, zone:mesh ONLY."
+
+[offer."http:route".perses]
+tags = ["zone:mesh"]
+subdomain = "perses"
+port = 8080
+
+[offer."state:persist"."/var/lib/perses"]
+tags = ["survives-reboot", "backup-required", "single-auth-writer"]
+path = "/var/lib/perses"
+
+[offer.probe.perses-ui]
+tags = ["http", "advisory", "tier1"]
+kind = "http_2xx"
+target = "http://127.0.0.1:8080/api/v1/health"
+slo = 0.995
+
+[use]
+"proxy:mesh" = true
+"storage:durable" = true
+"obs:metrics-api" = true
+"obs:traces-api" = true
+ram = 90
+
+[use.probe.panel-probes]
+selector = "*"
+
+[use."state:persist".panel-state]
+selector = "*"

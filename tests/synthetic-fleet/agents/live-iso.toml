@@ -1,0 +1,13 @@
+id = "live-iso"
+description = "Synthetic zero-secret Live-ISO genesis rescue image."
+attributes = ["auth:principal", "env:ephemeral", "role:iso"]
+contains = [
+  "target-nixos-iso",
+  "git",
+]
+
+[internal.offer]
+ram = 512
+
+[internal.offer."config:hostname"]
+value = "live-iso"

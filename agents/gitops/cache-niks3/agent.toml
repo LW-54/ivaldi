@@ -1,0 +1,31 @@
+id = "cache-niks3"
+description = "niks3 R2 binary cache write/GC coordinator + PostgreSQL metadata DB (reads bypass via CDN)."
+
+[offer."secret:claim".r2-cache-write]
+tags = ["class:cache-write", "env:prod"]
+
+[offer."mesh:service".niks3-upload]
+tags = ["zone:mesh", "niks3-upload"]
+subdomain = "niks3"
+port = 5751
+
+[offer."http:route".niks3]
+tags = ["zone:mesh"]
+subdomain = "niks3"
+port = 5751
+
+[offer."state:persist"."/var/lib/postgresql"]
+tags = ["survives-reboot", "backup-required", "btrfs-snapshot", "single-auth-writer"]
+path = "/var/lib/postgresql"
+prepare_cmd = "pg_dump"
+
+[offer.probe.niks3-health]
+tags = ["http", "advisory", "tier1"]
+kind = "http_2xx"
+target = "http://127.0.0.1:5751/health"
+slo = 0.99
+
+[use]
+"proxy:mesh" = true
+"secrets:runtime" = true
+ram = 65

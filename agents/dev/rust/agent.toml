@@ -1,0 +1,6 @@
+id = "dev-rust"
+description = "Composable Rust toolchain capability agent (rustc, cargo, clippy, rustfmt, cargo-deny)."
+attributes = ["role:dev-capability"]
+
+[offer."dev:toolchain"]
+rust = true

@@ -1,0 +1,24 @@
+id = "compute-nats-hub"
+description = "Sandboxed NATS JetStream compute broker hub (ADR-0014, 24 MiB RSS)."
+
+[offer."nats:claim".nats-hub]
+tags = ["role:hub"]
+
+[offer."mesh:service".nats-broker]
+tags = ["zone:mesh", "nats-broker"]
+subdomain = "nats"
+port = 4222
+
+[offer."state:persist"."/var/lib/nats"]
+tags = ["survives-reboot", "single-auth-writer"]
+path = "/var/lib/nats"
+
+[offer.probe.nats-hub]
+tags = ["tcp", "advisory", "tier1"]
+kind = "tcp"
+port = 4222
+slo = 0.995
+
+[use]
+"mesh:transport" = true
+ram = 24

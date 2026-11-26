@@ -1,0 +1,49 @@
+id = "auth-stack"
+description = "P-Explicit Dressed Superagent encapsulating LLDAP + Authelia (hides internal LDAP port 3890 behind Σ)."
+attributes = ["role:stack"]
+contains = [
+  "auth-lldap",
+  "auth-authelia",
+]
+
+[offer]
+"auth:oidc" = true
+
+[offer."http:route".auth]
+tags = ["zone:public"]
+subdomain = "auth"
+port = 9091
+
+[offer."secret:claim".lldap-jwt]
+tags = ["class:auth", "env:prod"]
+
+[offer."secret:claim".authelia-session]
+tags = ["class:auth", "env:prod"]
+
+[offer."state:persist"."/var/lib/lldap"]
+tags = ["survives-reboot", "backup-required", "btrfs-snapshot", "single-auth-writer"]
+path = "/var/lib/lldap"
+prepare_cmd = "sqlite3-backup"
+
+[offer."state:persist"."/var/lib/authelia"]
+tags = ["survives-reboot", "backup-required", "btrfs-snapshot", "single-auth-writer"]
+path = "/var/lib/authelia"
+prepare_cmd = "sqlite3-backup"
+
+[offer.probe.lldap-alive]
+tags = ["tcp", "critical", "tier0"]
+kind = "tcp"
+port = 3890
+slo = 0.999
+
+[offer.probe.authelia-alive]
+tags = ["http", "critical", "tier0"]
+kind = "http_2xx"
+target = "http://127.0.0.1:9091/api/health"
+slo = 0.999
+
+[use]
+"proxy:public" = true
+"storage:durable" = true
+"secrets:runtime" = true
+ram = { amount = 44, priority = 0 }

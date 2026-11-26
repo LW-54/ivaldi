@@ -1,0 +1,10 @@
+id = "target-nixos-iso"
+description = "Ephemeral read-only squashfs Live-ISO target substrate (zero secrets baked)."
+attributes = ["foreign:nixos-module"]
+
+[offer."target:os"]
+target_class = "nixos-iso"
+arch = "x86_64-linux"
+
+[use]
+"config:hostname" = true
